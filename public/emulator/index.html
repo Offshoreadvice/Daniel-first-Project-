@@ -1,0 +1,234 @@
+<!DOCTYPE HTML>
+
+<!--
+* JS99'er - TI-99/4A emulator written in JavaScript
+*
+* Created 2014 by Rasmus Moustgaard <rasmus.moustgaard@gmail.com>
+-->
+
+<html>
+<head>
+    <title>JS99'er</title>
+    <link rel="shortcut icon" href="icon.png" />
+    <link rel="manifest" href="manifest.json">
+    <!-- Utilities -->
+    <link rel="shortcut icon" href="icon.png" />
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.2/css/bootstrap-select.min.css">
+    <link rel="stylesheet" href="css/bootstrap-switch.min.css">
+    <link rel="stylesheet" href="css/bootstrap-multilevel-dropdown.css">
+    <link rel="stylesheet" href="css/js99er.css?v=20260502">
+</head>
+<body id="body">
+    <div id="main-container">
+        <!-- TI-99/4A canvas -->
+        <div id="emulator-screen-container">
+            <canvas id="canvas" width="304" height="240"></canvas>
+        </div>
+
+        <!-- Main control bar -->
+        <div id="control-bar">
+            <div class="control-row">
+                <button id="btnReset" class="btn btn-danger"><span class="glyphicon glyphicon-refresh"></span> <span class="hidden-xs">Reset</span></button>
+                
+                <div class="btn-group">
+                    <button id="btnLeft" class="btn btn-default"><span class="glyphicon glyphicon-circle-arrow-left"></span></button>
+                    <button id="btnUp" class="btn btn-default"><span class="glyphicon glyphicon-circle-arrow-up"></span></button>
+                    <button id="btnDown" class="btn btn-default"><span class="glyphicon glyphicon-circle-arrow-down"></span></button>
+                    <button id="btnRight" class="btn btn-default"><span class="glyphicon glyphicon-circle-arrow-right"></span></button>
+                </div>
+
+                <button id="btnToggleKeyboard" class="btn btn-default" title="Toggle Keyboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle;"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><path d="M6 9h.01"></path><path d="M10 9h.01"></path><path d="M14 9h.01"></path><path d="M18 9h.01"></path><path d="M6 13h.01"></path><path d="M10 13h.01"></path><path d="M14 13h.01"></path><path d="M18 13h.01"></path><path d="M8 16h8"></path></svg>
+                </button>
+
+                <button id="btnFullscreen" class="btn btn-default" title="Fullscreen">
+                    <span class="glyphicon glyphicon-fullscreen"></span>
+                </button>
+            </div>
+
+            <div class="control-row">
+                <div class="btn-group dropdown">
+                    <button id="btnSoftware" class="btn btn-success dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="glyphicon glyphicon-star"></span> <span class="hidden-xs">Software</span>
+                        <span class="caret"></span>
+                    </button>
+                    <ul id="preloads" class="dropdown-menu multilevel" aria-labelledby="btnSoftware"></ul>
+                </div>
+
+                <div class="btn-group">
+                    <div class="btn btn-primary btn-file"><span class="glyphicon glyphicon-credit-card"></span> <span class="hidden-xs">Open Cartridge</span><input type="file" id="fileInputModule"></div>
+                </div>
+
+                <div class="btn-group">
+                    <div class="btn btn-primary btn-file"><span class="glyphicon glyphicon-floppy-disk"></span> <span class="hidden-xs">Open Disk/File</span><input type="file" id="fileInputDisk" multiple="multiple"></div>
+                </div>
+
+                <div class="btn-group">
+                    <select id="diskDrive" class="selectpicker" data-width="110px">
+                        <option data-icon="glyphicon-floppy-open" value="0">DSK1</option>
+                        <option data-icon="glyphicon-floppy-open" value="1">DSK2</option>
+                        <option data-icon="glyphicon-floppy-open" value="2">DSK3</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Virtual Keyboard -->
+        <div id="virtual-keyboard">
+            <div id="kbd-insert-row">
+                <div class="kbd-insert-cell">DEL</div>
+                <div class="kbd-insert-cell">INS</div>
+                <div class="kbd-insert-cell">ERASE</div>
+                <div class="kbd-insert-cell">CLEAR</div>
+                <div class="kbd-insert-cell">BEGIN</div>
+                <div class="kbd-insert-cell">PROC'D</div>
+                <div class="kbd-insert-cell">AID</div>
+                <div class="kbd-insert-cell">REDO</div>
+                <div class="kbd-insert-cell">BACK</div>
+                <div class="kbd-insert-cell">QUIT</div>
+            </div>
+            <div class="kbd-row">
+                <button class="kbd-key" data-code="49"><span class="kbd-top">!</span><span class="kbd-bottom">1</span></button>
+                <button class="kbd-key" data-code="50"><span class="kbd-top">@</span><span class="kbd-bottom">2</span></button>
+                <button class="kbd-key" data-code="51"><span class="kbd-top">#</span><span class="kbd-bottom">3</span></button>
+                <button class="kbd-key" data-code="52"><span class="kbd-top">$</span><span class="kbd-bottom">4</span></button>
+                <button class="kbd-key" data-code="53"><span class="kbd-top">%</span><span class="kbd-bottom">5</span></button>
+                <button class="kbd-key" data-code="54"><span class="kbd-top">^</span><span class="kbd-bottom">6</span></button>
+                <button class="kbd-key" data-code="55"><span class="kbd-top">&</span><span class="kbd-bottom">7</span></button>
+                <button class="kbd-key" data-code="56"><span class="kbd-top">*</span><span class="kbd-bottom">8</span></button>
+                <button class="kbd-key" data-code="57"><span class="kbd-top">(</span><span class="kbd-bottom">9</span></button>
+                <button class="kbd-key" data-code="48"><span class="kbd-top">)</span><span class="kbd-bottom">0</span></button>
+                <button class="kbd-key" data-code="187"><span class="kbd-top">+</span><span class="kbd-bottom">=</span></button>
+            </div>
+            <div class="kbd-row">
+                <button class="kbd-key kbd-key-q" data-code="81">Q</button>
+                <button class="kbd-key" data-code="87">W</button>
+                <button class="kbd-key" data-code="69">E</button>
+                <button class="kbd-key" data-code="82">R</button>
+                <button class="kbd-key" data-code="84">T</button>
+                <button class="kbd-key" data-code="89">Y</button>
+                <button class="kbd-key" data-code="85">U</button>
+                <button class="kbd-key" data-code="73">I</button>
+                <button class="kbd-key" data-code="79">O</button>
+                <button class="kbd-key" data-code="80">P</button>
+                <button class="kbd-key" data-code="189"><span class="kbd-top">/</span><span class="kbd-bottom">-</span></button>
+            </div>
+            <div class="kbd-row">
+                <button class="kbd-key kbd-key-a" data-code="65">A</button>
+                <button class="kbd-key" data-code="83">S</button>
+                <button class="kbd-key" data-code="68">D</button>
+                <button class="kbd-key" data-code="70">F</button>
+                <button class="kbd-key" data-code="71">G</button>
+                <button class="kbd-key" data-code="72">H</button>
+                <button class="kbd-key" data-code="74">J</button>
+                <button class="kbd-key" data-code="75">K</button>
+                <button class="kbd-key" data-code="76">L</button>
+                <button class="kbd-key" data-code="186"><span class="kbd-top">:</span><span class="kbd-bottom">;</span></button>
+                <button class="kbd-key kbd-key-enter" data-code="13">ENTER</button>
+            </div>
+            <div class="kbd-row">
+                <button class="kbd-key kbd-key-shift" data-code="16">SHIFT</button>
+                <button class="kbd-key" data-code="90">Z</button>
+                <button class="kbd-key" data-code="88">X</button>
+                <button class="kbd-key" data-code="67">C</button>
+                <button class="kbd-key" data-code="86">V</button>
+                <button class="kbd-key" data-code="66">B</button>
+                <button class="kbd-key" data-code="78">N</button>
+                <button class="kbd-key" data-code="77">M</button>
+                <button class="kbd-key" data-code="188"><span class="kbd-top"><</span><span class="kbd-bottom">,</span></button>
+                <button class="kbd-key" data-code="190"><span class="kbd-top">></span><span class="kbd-bottom">.</span></button>
+                <button class="kbd-key kbd-key-shift" data-code="16">SHIFT</button>
+            </div>
+            <div class="kbd-row">
+                <button class="kbd-key kbd-key-alpha" data-code="20">ALPHA<br>LOCK</button>
+                <button class="kbd-key kbd-key-ctrl" data-code="17">CTRL</button>
+                <button class="kbd-key kbd-key-space" data-code="32"></button>
+                <button class="kbd-key kbd-key-fctn" data-code="18">FCTN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- More software popup -->
+    <div class="modal fade" id="more" tabindex="-1" role="dialog" aria-labelledby="moreLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                    <h4 class="modal-title" id="myModalLabel">More Software</h4>
+                </div>
+                <div class="modal-body">
+                    <select id="moreSelect" class="form-control">
+                        <option disabled>- Select Cartridge -</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden elements required by JS -->
+    <div style="display:none">
+        <button id="btnStart"></button>
+        <button id="btnFast"></button>
+        <button id="btnFrame"></button>
+        <button id="btnStep"></button>
+        <button id="btnStop"></button>
+        <pre id="log"></pre>
+        <pre id="status"></pre>
+        <pre id="memory"></pre>
+        <select id="diskImageList"></select>
+        <tbody id="diskFileTable"></tbody>
+    </div>
+
+    <!-- Scripts at the bottom for DOM readiness -->
+    <script src="log.js"></script>
+    <script src="https://code.jquery.com/jquery-1.11.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.2/js/bootstrap-select.min.js"></script>
+    <script src="lib/bootstrap-multilevel-dropdown.js"></script>
+    <script src="lib/bootstrap-switch.min.js"></script>
+    <script src="lib/imageMapResizer.js"></script>
+    <script src="lib/fileSaver.js"></script>
+    <script src="lib/zip/zip.js"></script>
+    <script src="lib/zip/zip-ext.js"></script>
+    <script>zip.workerScriptsPath = "lib/zip/";</script>
+    <script src="lib/audioBufferToWav.js"></script>
+    
+    <!-- Software -->
+    <script src="software/system.js"></script>
+    <script src="software.js"></script>
+    <!-- TI-99/4a components -->
+    <script src="emu/tape.js"></script>
+    <script src="emu/disk.js"></script>
+    <script src="emu/googledrive.js"></script>
+    <script src="emu/decoder.js"></script>
+    <script src="emu/tms9900.js"></script>
+    <script src="emu/tms9918a.js"></script>
+    <script src="emu/f18a.js"></script>
+    <script src="emu/f18agpu.js"></script>
+    <script src="emu/f18aflash.js"></script>
+    <script src="emu/sn76489.js"></script>
+    <script src="emu/tms9919.js"></script>
+    <script src="emu/tms5220.js"></script>
+    <script src="emu/memory.js"></script>
+    <script src="emu/ams.js"></script>
+    <script src="emu/cru.js"></script>
+    <script src="emu/keyboard.js"></script>
+    <script src="emu/joystick.js"></script>
+    <script src="emu/ti994a.js"></script>
+    <!-- Main -->
+    <script src="js99er.js?v=20260502"></script>
+    <script src="sound.js?v=20260502"></script>
+    <script src="database.js"></script>
+    <script src="settings.js"></script>
+    <script src="disassembler.js"></script>
+    <script src="objLoader.js"></script>
+    <script src="util.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "JS99er - TI-99/4A Emulator",
+  "description": "A classic TI-99/4A home computer emulator written in JavaScript. Cloned from Rasmus-M/Old-Js99er.",
+  "requestFramePermissions": ["gamepad"],
+  "majorCapabilities": []
+}
